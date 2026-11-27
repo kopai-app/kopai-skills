@@ -1,0 +1,42 @@
+{
+  "name": "kopai",
+  "version": "0.1.14",
+  "description": "Investigate production issues with your OpenTelemetry traces, logs and metrics in Kopai: root-cause analysis, dashboards and instrumentation help. It never changes a system it monitors; it writes only what you ask for, such as a dashboard, instrumentation code or an alert rule.",
+  "author": {
+    "name": "Kopai",
+    "url": "https://kopai.app"
+  },
+  "homepage": "https://kopai.app",
+  "repository": "https://github.com/kopai-app/kopai-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "observability",
+    "opentelemetry",
+    "root-cause-analysis",
+    "incident-response",
+    "sre",
+    "dashboards",
+    "instrumentation"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Kopai",
+    "shortDescription": "Investigate production issues",
+    "longDescription": "Kopai stores your OpenTelemetry traces, logs and metrics. This plugin connects to your Kopai workspace through Kopai's MCP server, with your Kopai sign-in, for developers and SREs who want to:\n\n- investigate production issues: errors and error-rate spikes, latency and timeouts, failing or cascading services, and the logs behind a trace (root-cause-analysis);\n- build a Kopai dashboard from their metrics, logs and traces (create-dashboard);\n- instrument an application with OpenTelemetry and check the telemetry against a local Kopai (otel-instrumentation).\n\nThe MCP server provides query and metrics_discover for telemetry and, on a workspace with Kopai alerting, five read-only alert tools: alerts_list, alert_get, alert_history, alert_rules_list and alert_rule_backtest. A Kopai owner or admin also gets alert_rule_create, alert_rule_update and alert_rule_set_enabled; the skills never call the last two.\n\nThe plugin never changes a system it monitors. It writes only what you ask for: a Kopai dashboard, instrumentation code and dependencies in your application, or, as a Kopai owner or admin, the alert rules you ask for.\n\nLimitations: it reads only the Kopai workspace you sign in to. Building a dashboard, instrumenting an application, and investigations that need many queries in a loop run Node.js and download packages from the public npm registry (and, for instrumentation, from your language's package registry), so they need an environment that can run code, such as Codex. Those scripts read the Kopai URL and token from a .kopairc file, the same file the Kopai CLI uses.",
+    "developerName": "Kopai",
+    "category": "Developer Tools",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://kopai.app",
+    "supportURL": "https://github.com/kopai-app/kopai-skills/issues",
+    "privacyPolicyURL": "https://kopai.app/privacy/",
+    "termsOfServiceURL": "https://kopai.app/terms/",
+    "defaultPrompt": [
+      "Why is checkout slow since this morning?",
+      "Chart p95 latency for the payments service",
+      "Add tracing to this service"
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
+}
