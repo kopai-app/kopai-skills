@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Claude only (claude.ai, Claude Desktop or Claude Code), with live pages and the Kopai connector. Other agents can't run it.
 metadata:
   author: kopai
-  version: "1.1.1"
+  version: "1.2.0"
 ---
 
 # Create a live page with Kopai
@@ -30,7 +30,7 @@ Done when one of these holds:
 
 Traces and logs need no discovery: their columns are enums in the `query` tool's schema. For a metric, call `metrics_discover` for its name, type, unit and attribute keys.
 
-If discovery answers `result_too_large`, take the name from the user's request or the OpenTelemetry semantic conventions (`http.server.request.duration`) and confirm it in step 4; ask the user only if that query comes back empty.
+On a large workspace the answer may be reduced, and `omitted` names what was left out. With no arguments it can be an overview (`omitted: "metrics"`): counts per service and type, without names. Narrow with `service`, `metricType` or `nameContains`, taking words from the user's request or the OpenTelemetry semantic conventions (`nameContains: "request.duration"`); metrics without a `service.name` are reached through `metricType` alone. A filtered answer with `truncated: true` is one page of a cut list, without attributes. For one metric's attribute keys, call with its name in `nameContains` plus its `service` and `metricType`; for the whole group, call again with `{ cursor: nextCursor }` until `nextCursor` is `null`. Don't call a metric missing from an overview, or before the last page.
 
 Done when every metric the page charts has a confirmed name and `MetricType`.
 
@@ -54,6 +54,7 @@ Done when every page query answers `ok`, and every query whose chart must hold d
 
 - **Capability**: declare `mcp` with `{ server: "Kopai", tools: [...] }` listing exactly the tools the page's code calls, usually `["query"]`. A later edit that adds a call adds its tool in the same republish.
 - **Reads**: one `watchTool("Kopai", "query", { query }, handler, { refetchInterval })` per query, with `refetchInterval` equal to the query's `granularity` in milliseconds (`5m` → `300000`). Polling faster than the buckets change returns the same rows.
+- **Metric lists**: on a large workspace `metrics_discover` may answer `ok` with less than everything, even if step 4 saw a full list, since each viewer reads their own workspace. Check `omitted` and `truncated`. An overview (`omitted: "metrics"`) has `overview` rows of `service`, `type` and `count`, and no `metrics` key. Otherwise `truncated: true` marks one page of a cut list: call again with `{ cursor: nextCursor }` while `nextCursor` is a string. It is `null` on the last page, where `truncated` is still `true`, and absent from every other answer, so loop on `nextCursor`, never on `truncated`. Never present a reduced answer as the complete list; show how many exist (`total`, or `metricCount` for an overview).
 - **Freshness**: a "last updated" line driven by `result.cache.storedAt`.
 - **Messages**: give each state below its own message in the section it affects, naming the connector `Kopai` in code formatting.
 - **Viewers**: one line on the page saying each viewer needs their own Kopai connection, linked to <https://kopai.app/connect-ai-assistants>.
@@ -67,7 +68,7 @@ Done when every page query answers `ok`, and every query whose chart must hold d
 
 `[link]` is <https://kopai.app/connect-ai-assistants>.
 
-Done when every query has a watch, every state in the list has its message, and no observed value appears in the page source.
+Done when every query has a watch, every state in the list has its message, every `metrics_discover` call checks `omitted` and `truncated`, and no observed value appears in the page source.
 
 ### 6. Publish
 
