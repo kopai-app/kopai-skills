@@ -38,5 +38,16 @@
     ],
     "composerIcon": "./assets/icon.png",
     "logo": "./assets/icon.png"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments."
+      },
+      "publication": {
+        "release_notes": "First release. Investigate production issues from your OpenTelemetry traces, logs and metrics in Kopai, read your alerts and, as a Kopai owner or admin, create and change alert rules. In Codex, it also builds Kopai dashboards and instruments applications with OpenTelemetry."
+      }
+    }
   }
 }
