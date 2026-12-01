@@ -1,5 +1,12 @@
 # kopai/otel-instrumentation
 
+## 2.1.4
+
+### Patch Changes
+
+- `SKILL.md` says that the user's explicit instructions take precedence over the skill's defaults, and that the rule against stopping a shared or production service still applies.
+- `agents/openai.yaml` lists the skill for Codex only, with its name, description and starting prompt there. Other agents ignore the file.
+
 ## 2.1.2
 
 ### Patch Changes

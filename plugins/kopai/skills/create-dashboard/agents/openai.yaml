@@ -1,0 +1,9 @@
+# OpenAI (ChatGPT and Codex) reads this file; other agents ignore it.
+interface:
+  display_name: "Kopai dashboards"
+  short_description: "Build a Kopai dashboard from your metrics, logs and traces"
+  default_prompt: "Build a dashboard with latency and error rate for the payments service"
+# The skill runs Node.js scripts with the Kopai SDK and CLI, which ChatGPT
+# can't run, so it is offered in Codex only.
+policy:
+  products: [CODEX]

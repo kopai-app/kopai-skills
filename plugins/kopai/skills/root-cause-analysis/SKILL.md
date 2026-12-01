@@ -4,7 +4,7 @@ description: Investigate and root-cause production issues from live OpenTelemetr
 license: Apache-2.0
 metadata:
   author: kopai
-  version: "1.6.3"
+  version: "1.6.4"
 ---
 
 # Root Cause Analysis with Kopai
@@ -15,6 +15,10 @@ the **query API**, which the Kopai connector's `query` tool and the SDK both exp
 and the CLI does not. So lead every investigation with queries, through the connector
 or a short TypeScript script; the CLI stays as a quick-lookup fallback.
 
+The user's explicit instructions take precedence over this skill's defaults, such as
+which mode to use, the order of the workflow or the shape of the findings. The
+credential rules below still apply.
+
 ## Prerequisites
 
 - Services are sending OpenTelemetry data to Kopai (see the `otel-instrumentation` skill).
@@ -23,11 +27,12 @@ or a short TypeScript script; the CLI stays as a quick-lookup fallback.
 
 ## Choose a mode
 
-| You have                                                                                                                                                      | Use                                               |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| A Kopai `query` tool (any agent with the Kopai MCP server: Claude Code, claude.ai, a Claude Tag channel, Grok Build, …)                                       | **Connector mode** below, for most investigations |
-| A sandbox or project where you can run Node, and a question the connector answers awkwardly (many queries in a loop, joining results, arithmetic across rows) | **Code mode**                                     |
-| Neither                                                                                                                                                       | The CLI fallback at the end                       |
+| You have                                                                                                                                                      | Use                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| A Kopai `query` tool (any agent with the Kopai MCP server: Claude Code, claude.ai, a Claude Tag channel, Grok Build, …)                                       | **Connector mode** below, for most investigations                                                                |
+| A sandbox or project where you can run Node, and a question the connector answers awkwardly (many queries in a loop, joining results, arithmetic across rows) | **Code mode**                                                                                                    |
+| No `query` tool, but a place to run Node                                                                                                                      | The CLI fallback at the end                                                                                      |
+| No `query` tool and nowhere to run Node                                                                                                                       | Tell the user that the Kopai connector (Kopai's MCP server) isn't connected, and stop. Don't answer from guesses |
 
 Both modes run the same queries: the workflow, patterns and gotchas below
 apply to each.
@@ -246,8 +251,9 @@ try {
    See `workflow-check-metrics`.
 
 5. **Present findings** — root cause with evidence (specific TraceIds, log entries,
-   metric deltas), blast radius, and a suggested fix. Offer to build an incident
-   dashboard (see the `create-dashboard` skill). See `workflow-identify-cause`.
+   metric deltas), blast radius, and a suggested fix. Where you can run Node, offer
+   to build an incident dashboard (see the `create-dashboard` skill). See
+   `workflow-identify-cause`.
 
 ## Quick Example
 
