@@ -55,11 +55,11 @@ OpenAI manifest (ChatGPT and Codex, not added yet).
 See [`plugins/kopai/README.md`](plugins/kopai/README.md) for what the
 plugin does for users.
 
-## `main` is the release
+## Releases
 
-Every merge to `main` is a release: the Claude Directory picks it up, and
-Tessl publishes the portable skills that changed. (A marketplace file for
-installing straight from this repo comes later.) So:
+PRs merge to `main`, and a merge reaches users straight away: Tessl
+publishes the portable skills that changed, and the skills CLI installs
+from `main`, the default branch. So:
 
 - a PR that changes `plugins/kopai/` bumps `version` in every manifest,
   and a changed skill that has a `metadata.version` in its `SKILL.md`
@@ -68,8 +68,23 @@ installing straight from this repo comes later.) So:
   production before the merge;
 - only skills maintainers (`CODEOWNERS`) can approve.
 
-If releases ever need batching, a `release` branch becomes what the
-Directory tracks; until then there are no tags.
+The Claude Directory follows the `release` branch instead, so a merge
+reaches Anthropic's review only when someone releases it. A release moves
+`release` forward to a commit that is already on `main`:
+
+```bash
+git push origin main:release
+```
+
+- Nobody commits to `release`, so it only ever fast-forwards; a ruleset
+  blocks force pushes and deleting it. If the push is refused, `release`
+  has a commit that `main` doesn't: find out why before anything else.
+- The Directory scans the newest commit on `release` as a new version, so
+  release several merges at once rather than each one. Because every PR
+  bumps its versions, any commit on `main` can be released, with no
+  release PR.
+- Don't release while an appeal is open: a new version replaces the
+  appealed one, and the appeal no longer applies.
 
 ## Tessl
 
