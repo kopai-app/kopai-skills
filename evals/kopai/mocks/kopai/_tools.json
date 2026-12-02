@@ -2,10 +2,41 @@
   "tools": [
     {
       "name": "metrics_discover",
-      "description": "List the metrics present in this workspace, with each metric's type, unit, description and the attribute keys and values seen on it. Takes no arguments. A listing above 150,000 characters is returned without its attribute values, or without its attributes, and the response names what was omitted.",
+      "description": "List the metrics present in this workspace, with each metric's type, unit, description and the attribute keys and values seen on it. All arguments are optional: `service`, `metricType` and `nameContains` filter the listing, and a metric is listed when it matches every filter given. A listing above 150,000 characters is returned without its attribute values, or without its attributes, and the response names what was omitted. When it does not fit even without attributes, a call with no arguments returns an overview instead, the number of metrics for each `service.name` and type, and a filtered call returns the matching metrics without attributes, sorted by name and type, in pages linked by `nextCursor`.",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "service": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "A `service.name` value, matched exactly. A metric keeps at most 100 `service.name` values, so one reported by more than 100 services may be missing. The attribute values listed for a metric come from every service that reports it, not only this one."
+          },
+          "metricType": {
+            "type": "string",
+            "enum": [
+              "Gauge",
+              "Sum",
+              "Histogram",
+              "ExponentialHistogram",
+              "Summary"
+            ],
+            "description": "The metric's type, in exact case."
+          },
+          "nameContains": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Text the metric's name contains, compared ignoring ASCII case. `%`, `_` and `\\` match themselves."
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384,
+            "description": "`nextCursor` from a previous response. The filters of the call that returned it apply; a filter sent with it must have the same value."
+          }
+        },
+        "additionalProperties": false
       }
     },
     {

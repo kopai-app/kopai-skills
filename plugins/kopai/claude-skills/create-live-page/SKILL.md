@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Claude only (claude.ai, Claude Desktop or Claude Code), with live pages and the Kopai connector. Other agents can't run it.
 metadata:
   author: kopai
-  version: "1.1.1"
+  version: "1.2.0"
 ---
 
 # Create a live page with Kopai
@@ -30,7 +30,15 @@ Done when one of these holds:
 
 Traces and logs need no discovery: their columns are enums in the `query` tool's schema. For a metric, call `metrics_discover` for its name, type, unit and attribute keys.
 
-If discovery answers `result_too_large`, take the name from the user's request or the OpenTelemetry semantic conventions (`http.server.request.duration`) and confirm it in step 4; ask the user only if that query comes back empty.
+On a large workspace the answer may be reduced, and `omitted` names what was left out:
+
+- **`omitted: "attributeValues"` or `"attributes"`** without `truncated`: every matching metric is named, with only its attribute keys or with no attributes.
+- **`omitted: "metrics"`**, only for a call with no arguments: an overview, counts per `service` and `type`, without names. A `service` of `null` counts metrics with no `service.name`.
+- **Narrow** with `service`, `metricType` or `nameContains`; a metric is listed when it matches every filter given. Take one word from the user's request or the OpenTelemetry semantic conventions (`nameContains: "duration"`): matching is literal, so `request.duration` misses `request_duration`. Only `service` leaves out metrics with no `service.name`.
+- **`truncated: true`**: one page of a cut list, without attributes. For every metric matching the filters, call again with `{ cursor: nextCursor }` until `nextCursor` is `null`. For one metric's attributes, call with its name in `nameContains`, its `metricType`, and its `service` if it has one.
+- **An error**: follow its `remedies`. Failing that, take the name from the user's request or the OpenTelemetry semantic conventions (`http.server.request.duration`) and confirm it in step 4; ask the user only if that query comes back empty.
+
+Don't conclude a metric is missing from an overview, or before the last page.
 
 Done when every metric the page charts has a confirmed name and `MetricType`.
 
@@ -46,7 +54,7 @@ Done when every query returns `ok` from `query`.
 
 ### 4. Observe one real response per declared tool
 
-Call each tool the page will call, through the `Kopai` connector, exactly as the page will. Learn the payload shape from it: `{ data: [{ bucket_start, <dimensions>, <measure aliases> }] }`.
+Call each tool the page will call, through the `Kopai` connector, exactly as the page will. Learn the payload shape from it: `query` answers `{ data: [{ bucket_start, <dimensions>, <measure aliases> }] }`, and `metrics_discover` answers `{ metrics }` or `{ overview }` (step 5).
 
 Done when every page query answers `ok`, and every query whose chart must hold data returns at least one row. There, zero rows means a wrong metric name, filter value or window: fix it in step 3, never publish an empty chart. Zero rows is a real answer only where the page renders it as a state, such as the worked example's rank with no errors; then observe the chart query in its unfiltered one-call form to learn its shape. The observed values are the user's real data: use them to learn the shape and keep them out of the page.
 
@@ -54,6 +62,14 @@ Done when every page query answers `ok`, and every query whose chart must hold d
 
 - **Capability**: declare `mcp` with `{ server: "Kopai", tools: [...] }` listing exactly the tools the page's code calls, usually `["query"]`. A later edit that adds a call adds its tool in the same republish.
 - **Reads**: one `watchTool("Kopai", "query", { query }, handler, { refetchInterval })` per query, with `refetchInterval` equal to the query's `granularity` in milliseconds (`5m` → `300000`). Polling faster than the buckets change returns the same rows.
+- **Metric lists**: on a large workspace `metrics_discover` may answer `ok` with less than everything, even if step 4 saw a full list, since each viewer reads their own workspace. Read `omitted` and `truncated` on every answer:
+  - **Neither**: every matching metric, in full. Each entry's `attributes.values` and `resourceAttributes.values` map each key to the values seen.
+  - **`omitted: "attributeValues"`**: every matching metric, each with `attributeKeys` and `resourceAttributeKeys`, arrays of keys, in place of `attributes` and `resourceAttributes`.
+  - **`omitted: "attributes"`** without `truncated`: every matching metric, with no attributes.
+  - **`omitted: "metrics"`**: an overview, `overview` rows of `service`, `type` and `count`, and no `metrics` key. A `service` of `null` stands for metrics with no `service.name`; label it so. With `truncated: true` the rows are cut too: say how many of `totalRows` are shown.
+  - **`truncated: true` with `metrics`**: one page of a cut list, without attributes; an entry marked `descriptionOmitted` also lacks its `description`. Call again with `{ cursor: nextCursor }` while `nextCursor` is a string. It is `null` on the last page, where `truncated` is still `true`, and absent from every other answer, so loop on `nextCursor`, never on `truncated`.
+  - **Counts**: only an overview and a cut list are incomplete. Never present either as the complete list; show how many exist (`metricCount`, or `total` for a cut list). Every other answer names every matching metric, so its count is `metrics.length`.
+  - **When**: load the list once, when the page opens, not on the queries' `refetchInterval`. Every call reads the whole listing, a few seconds on a large workspace, and each `nextCursor` page costs that again.
 - **Freshness**: a "last updated" line driven by `result.cache.storedAt`.
 - **Messages**: give each state below its own message in the section it affects, naming the connector `Kopai` in code formatting.
 - **Viewers**: one line on the page saying each viewer needs their own Kopai connection, linked to <https://kopai.app/connect-ai-assistants>.
@@ -67,7 +83,7 @@ Done when every page query answers `ok`, and every query whose chart must hold d
 
 `[link]` is <https://kopai.app/connect-ai-assistants>.
 
-Done when every query has a watch, every state in the list has its message, and no observed value appears in the page source.
+Done when every query has a watch, every state in the list has its message, every `metrics_discover` call checks `omitted` and `truncated`, and no observed value appears in the page source.
 
 ### 6. Publish
 
