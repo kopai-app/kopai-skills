@@ -85,7 +85,10 @@ merging that PR:
   one Directory version. Every PR bumps its versions, so `main` can be
   released whenever the PR is open.
 - Nobody pushes to `release` directly. A ruleset blocks force pushes and
-  deleting it.
+  deleting it. If `release` still gets a commit that `main` doesn't have
+  (a direct push, a squash or a rebase), the release PR job fails until a
+  PR from `release` into `main`, merged with a merge commit, brings it
+  over.
 
 ## Tessl
 
