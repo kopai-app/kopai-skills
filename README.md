@@ -9,7 +9,11 @@ skill is edited.
   the Claude Directory (not listed yet), with all of the skills below.
 - **Grok Build:** the `kopai` plugin from xAI's plugin marketplace (not
   listed yet), with the Kopai MCP server and the portable skills.
-- **Any other agent** (Cursor, Copilot, Codex, Gemini CLI…): the portable
+- **ChatGPT and Codex:** the `kopai` plugin from OpenAI's plugin directory
+  (not listed yet), with the Kopai MCP server and the portable skills.
+  ChatGPT offers only `root-cause-analysis`, because the other two run
+  Node.js.
+- **Any other agent** (Cursor, Copilot, Gemini CLI…): the portable
   skills, with the [skills CLI](https://github.com/vercel-labs/skills):
 
   ```bash
@@ -28,21 +32,30 @@ skill is edited.
 plugins/kopai/                 the plugin: everything in here ships to users
 ├── .claude-plugin/            Claude manifest (loads all three skill folders) and icon
 ├── .grok-plugin/              Grok Build manifest (loads only skills/)
+├── .codex-plugin/             OpenAI manifest for ChatGPT and Codex (loads only skills/)
 ├── .mcp.json                  Kopai's MCP server, https://api.kopai.app/v2/mcp
+├── assets/                    the icon for OpenAI's listing
 ├── skills/                    portable skills: root-cause-analysis, create-dashboard, otel-instrumentation
 ├── claude-skills/             Claude-only: create-live-page (needs Claude's page runtime)
 ├── oncall-skills/             Claude Tag on-call workflow, the seven kopai-* skills
 └── README.md, LICENSE, NOTICE
 evals/kopai/                   claude plugin eval cases and mocks; ships to nobody
 scripts/                       eval.sh, check-manifests.mjs, tessl-stage.mjs,
-                               tessl-check-packages.sh
+                               tessl-check-packages.sh, openai-zip.sh
 tessl/skills.json              which skills Tessl publishes
 test-fixtures/                 a fictional incident to dry-run on-call against a local Kopai
 ```
 
 One plugin, with skills in folders that each platform's manifest selects:
-Claude's loads all three; Grok Build's loads only `skills/`, and so will an
-OpenAI manifest (ChatGPT and Codex, not added yet).
+Claude's loads all three; Grok Build's and OpenAI's load only `skills/`.
+Each portable skill also has an `agents/openai.yaml` that only OpenAI
+reads: the skill's listing text, and whether ChatGPT, Codex or both offer
+it. The skill text is the same for every platform.
+
+OpenAI's directory takes an upload, not this repository: a maintainer
+builds the ZIP with `scripts/openai-zip.sh <out.zip>`, which packs only
+what OpenAI should see and only files git tracks, and uploads it at
+<https://platform.openai.com/plugins>.
 
 - **`skills/`** works with any agent that has the Kopai connector or can
   run Node.
