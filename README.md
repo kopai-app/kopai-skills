@@ -52,11 +52,6 @@ Each portable skill also has an `agents/openai.yaml` that only OpenAI
 reads: the skill's listing text, and whether ChatGPT, Codex or both offer
 it. The skill text is the same for every platform.
 
-OpenAI's directory takes an upload, not this repository: a maintainer
-builds the ZIP with `scripts/openai-zip.sh <out.zip>`, which packs only
-what OpenAI should see and only files git tracks, and uploads it at
-<https://platform.openai.com/plugins>.
-
 - **`skills/`** works with any agent that has the Kopai connector or can
   run Node.
 - **`claude-skills/`** needs features only Claude has.
@@ -98,6 +93,12 @@ git push origin main:release
   release PR.
 - Don't release while an appeal is open: a new version replaces the
   appealed one, and the appeal no longer applies.
+
+OpenAI's plugin directory (ChatGPT and Codex) reads neither branch: it
+takes an upload. To release there, build the ZIP with
+`scripts/openai-zip.sh <out.zip>`, which packs only what OpenAI should see
+and only files git tracks, then upload it at
+<https://platform.openai.com/plugins> and submit it for review.
 
 ## Tessl
 
