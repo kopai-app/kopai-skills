@@ -69,22 +69,23 @@ from `main`, the default branch. So:
 - only skills maintainers (`CODEOWNERS`) can approve.
 
 The Claude Directory follows the `release` branch instead, so a merge
-reaches Anthropic's review only when someone releases it. A release moves
-`release` forward to a commit that is already on `main`:
+reaches Anthropic's review only when someone releases it. When a merge to
+`main` changes `plugins/kopai/`, CI (`release-pr.yml`) opens a release PR
+from `main` into `release`, or updates the open one; a merge that changes
+nothing in there doesn't. CI never merges it. A release is a maintainer
+merging that PR:
 
-```bash
-git push origin main:release
-```
-
-- Nobody commits to `release`, so it only ever fast-forwards; a ruleset
-  blocks force pushes and deleting it. If the push is refused, `release`
-  has a commit that `main` doesn't: find out why before anything else.
-- The Directory scans the newest commit on `release` as a new version, so
-  release several merges at once rather than each one. Because every PR
-  bumps its versions, any commit on `main` can be released, with no
-  release PR.
-- Don't release while an appeal is open: a new version replaces the
-  appealed one, and the appeal no longer applies.
+- Check the Directory portal first, and don't merge while an appeal is
+  open or the plugin is with a reviewer. The Directory scans the newest
+  commit on `release` as a new version, and a new version replaces the
+  one under appeal.
+- Merge with "Create a merge commit", not squash or rebase, so the next
+  release PR shows only what's new.
+- The PR's head is `main` itself, so later merges join it and go out as
+  one Directory version. Every PR bumps its versions, so `main` can be
+  released whenever the PR is open.
+- Nobody pushes to `release` directly. A ruleset blocks force pushes and
+  deleting it.
 
 ## Tessl
 
