@@ -80,7 +80,12 @@ function compareVersions(a, b) {
 /** A file's text at the base ref, or undefined if it didn't exist there. */
 function atBase(path) {
   try {
-    return git("show", `${args.base}:${path}`);
+    // Quiet: a file new since the base is expected, not an error.
+    return execFileSync("git", ["show", `${args.base}:${path}`], {
+      cwd: ROOT,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
   } catch {
     return undefined;
   }
@@ -177,10 +182,16 @@ for (const entry of tessl.skills) {
 
 // License copies, so every way of installing gets the license text.
 const license = readText("plugins/kopai/LICENSE");
+const oncall = "plugins/kopai-oncall";
 const copies = [
   "LICENSE",
-  "plugins/kopai-oncall/LICENSE",
-  ...subdirs("plugins/kopai-oncall/skills").map((s) => `${s}/LICENSE.txt`),
+  // Gone once the on-call plugin is retired.
+  ...(existsSync(join(ROOT, oncall))
+    ? [
+        `${oncall}/LICENSE`,
+        ...subdirs(`${oncall}/skills`).map((s) => `${s}/LICENSE.txt`),
+      ]
+    : []),
 ];
 for (const path of copies) {
   if (!existsSync(join(ROOT, path))) {

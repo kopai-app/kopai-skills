@@ -58,7 +58,7 @@ alerting the read-only alert tools (`alerts_list`, `alert_get`,
 `alert_rule_create` when the channel's `agent` token holds the
 rule-creation grant. Their names carry a prefix that
 depends on how Kopai is connected (for example `mcp__kopai__query` from
-this plugin, `mcp__claude_ai_Kopai__query` from a claude.ai connector).
+the `kopai` plugin, `mcp__claude_ai_Kopai__query` from a claude.ai connector).
 Use whichever is present and follow the `query` tool's own schema for
 field names, row caps and the aggregate cap. Setup never creates, changes
 or pauses an alert rule; rule proposals follow the kopai-triage skill's

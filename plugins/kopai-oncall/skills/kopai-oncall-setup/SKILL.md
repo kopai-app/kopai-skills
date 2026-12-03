@@ -20,7 +20,8 @@ routine, and only after a person says yes.
 
 It assumes the admins have done their part (`references/tag-setup.md`):
 Kopai's Slack target posts to this channel, and a bundle named `kopai`
-with the Kopai connector and this plugin applies here. When something is
+with the Kopai connector and the `kopai` and `kopai-oncall` plugins
+applies here. When something is
 missing, say exactly what and point at that guide.
 
 **Never ask for, accept or print a token.** Kopai's credential lives in

@@ -25,7 +25,7 @@ If a Claude admin connects Kopai by signing in (the **MCP Connector**
 credential type), everyone in the channel queries Kopai as that admin,
 with their role. Connect Kopai with an **`agent` token** instead: a Kopai
 workspace token made for Claude, which can read and never change anything
-unless an owner gives it one grant (below). The plugin points at
+unless an owner gives it one grant (below). The `kopai` plugin points at
 `https://api.kopai.app/v2/mcp` and holds no credential; never paste a
 token into Slack.
 
@@ -79,12 +79,13 @@ only the channel's own access, so nothing is triaged on its own until the
 
 ## Getting the plugins
 
-- **Preferred:** from the Claude Directory listings (Kopai's connector,
-  and the `kopai` and `kopai-oncall` plugins), then add both plugins to
-  the `kopai` bundle.
-- **Fallback:** upload each plugin's folder (`plugins/kopai` and
-  `plugins/kopai-oncall` in `kopai-app/kopai-skills`) as a zip from the
+- **`kopai`:** from the Claude Directory listing (Kopai's connector and
+  plugin), then add it to the `kopai` bundle. Fallback: upload its folder
+  (`plugins/kopai` in `kopai-app/kopai-skills`) as a zip from the
   console.
+- **`kopai-oncall`:** until it is listed in the Claude Directory, upload
+  its folder (`plugins/kopai-oncall`) as a zip from the console, and add
+  it to the same bundle.
 
 ## Don't
 
