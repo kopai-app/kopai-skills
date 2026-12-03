@@ -1,0 +1,9 @@
+# OpenAI (ChatGPT and Codex) reads this file; other agents ignore it.
+interface:
+  display_name: "OpenTelemetry instrumentation"
+  short_description: "Instrument an app with OpenTelemetry and check it against a local Kopai"
+  default_prompt: "Add tracing to this service"
+# The skill edits application code, installs packages and runs a local Kopai,
+# which ChatGPT can't do, so it is offered in Codex only.
+policy:
+  products: [CODEX]

@@ -1,0 +1,16 @@
+# OpenAI (ChatGPT and Codex) reads this file; other agents ignore it.
+interface:
+  display_name: "Root-cause analysis"
+  short_description: "Find the cause of errors and slowness in your telemetry"
+  default_prompt: "Why is checkout slow since this morning?"
+# Connector mode needs only the Kopai MCP server, so the skill works in
+# ChatGPT as well as in Codex.
+policy:
+  products: [CHAT, CODEX]
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "kopai"
+      description: "Kopai's MCP server: telemetry queries and alerts"
+      transport: "streamable_http"
+      url: "https://api.kopai.app/v2/mcp"

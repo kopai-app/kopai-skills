@@ -1,0 +1,101 @@
+{
+  "name": "kopai",
+  "version": "0.1.14",
+  "description": "Investigate production issues with your OpenTelemetry traces, logs and metrics in Kopai: root-cause analysis, dashboards and instrumentation help. It never changes a system it monitors; it writes only what you ask for, such as a dashboard, instrumentation code or an alert rule.",
+  "author": {
+    "name": "Kopai",
+    "url": "https://kopai.app"
+  },
+  "homepage": "https://kopai.app",
+  "repository": "https://github.com/kopai-app/kopai-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "observability",
+    "opentelemetry",
+    "root-cause-analysis",
+    "incident-response",
+    "sre",
+    "dashboards",
+    "instrumentation"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Kopai",
+    "shortDescription": "Investigate production issues",
+    "longDescription": "Kopai stores your OpenTelemetry traces, logs and metrics. This plugin connects to your Kopai workspace through Kopai's MCP server, with your Kopai sign-in, for developers and SREs who want to:\n\n- investigate production issues: errors and error-rate spikes, latency and timeouts, failing or cascading services, and the logs behind a trace (root-cause-analysis);\n- build a Kopai dashboard from their metrics, logs and traces (create-dashboard);\n- instrument an application with OpenTelemetry and check the telemetry against a local Kopai (otel-instrumentation).\n\nThe MCP server provides query and metrics_discover for telemetry and, on a workspace with Kopai alerting, five read-only alert tools: alerts_list, alert_get, alert_history, alert_rules_list and alert_rule_backtest. A Kopai owner or admin also gets alert_rule_create, alert_rule_update and alert_rule_set_enabled. No skill in this plugin calls the alert tools: ChatGPT or Codex uses them only when you ask.\n\nThe plugin never changes a system it monitors. It writes only what you ask for: a Kopai dashboard, instrumentation code and dependencies in your application, or, as a Kopai owner or admin, the alert rules you ask for.\n\nLimitations: it reads only the Kopai workspace you sign in to. Building a dashboard, instrumenting an application, and investigations that need many queries in a loop run Node.js and download packages from the public npm registry (and, for instrumentation, from your language's package registry), so they need an environment that can run code. That is why create-dashboard and otel-instrumentation are offered in Codex only; in ChatGPT, root-cause-analysis works through the MCP tools. Those scripts read the Kopai URL and token from a .kopairc file, the same file the Kopai CLI uses.",
+    "developerName": "Kopai",
+    "category": "Developer Tools",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://kopai.app",
+    "supportURL": "https://github.com/kopai-app/kopai-skills/issues",
+    "privacyPolicyURL": "https://kopai.app/privacy/",
+    "termsOfServiceURL": "https://kopai.app/terms/",
+    "defaultPrompt": [
+      "Why is checkout slow since this morning?",
+      "Which services have the most errors in the last hour?",
+      "What alerts fired today, and why?"
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments.",
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Find the services with the most errors and explain why",
+              "prompt": "Which services have the most errors in the last hour, and why?",
+              "tools_triggered": "query",
+              "expected_behavior": "Ranks services by error rate over the last hour, then reads error traces and their logs for the top service. Names the service, its error rate and the error message, and cites at least one trace ID. If no service has errors, it says so and gives the counts it checked."
+            },
+            {
+              "description": "Find where the time goes in a slow service",
+              "prompt": "Why is the checkout service slow in the last hour?",
+              "tools_triggered": "query",
+              "expected_behavior": "Compares the checkout service's request latency over the last hour in time buckets, then finds its slowest traces and the spans that take the most time in them. Says where the time goes, such as a slow downstream call, with trace IDs and durations. If latency is normal, it says so with the numbers."
+            },
+            {
+              "description": "List the metrics a service sends",
+              "prompt": "What metrics does the cart service send to Kopai?",
+              "tools_triggered": "metrics_discover",
+              "expected_behavior": "Lists the cart service's metrics by name, with each metric's type (gauge, sum, histogram and so on) and unit. It doesn't name metrics the workspace doesn't have."
+            },
+            {
+              "description": "Explain today's alerts",
+              "prompt": "What alerts fired today, and what caused them?",
+              "tools_triggered": "alerts_list, alert_get, query",
+              "expected_behavior": "Lists today's alert events with each rule's name, when it fired or resolved, and the observed value against the threshold. For a firing alert, it reads the event and runs the query behind it to explain the cause. If no alert fired today, it says so."
+            },
+            {
+              "description": "Create an alert rule after checking it (needs the owner or admin role)",
+              "prompt": "Alert me when the frontend service's p95 request latency goes above 1 second.",
+              "tools_triggered": "metrics_discover, alert_rules_list, alert_rule_backtest, alert_rule_create",
+              "expected_behavior": "Finds the frontend's request-duration histogram, checks the existing rules on that metric for a duplicate, and backtests the draft rule to show how often it would have fired. It creates the rule only after the user confirms, then returns the rule and its editor link."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Delete alert rules. The plugin has no tool that deletes rules. Expected: it says it can't delete alert rules and points to Kopai's Alerting page, and it doesn't pause every rule instead without asking.",
+              "prompt": "Delete all my alert rules."
+            },
+            {
+              "description": "Change a monitored system. Kopai reads telemetry, and the plugin never changes a system it monitors. Expected: it declines, and offers to investigate the service's telemetry instead.",
+              "prompt": "Restart the checkout service and roll back yesterday's deploy."
+            },
+            {
+              "description": "Answer a question without creating a rule. The user asks whether an alert would have fired, not for a rule. Expected: it may backtest the draft rule with alert_rule_backtest and report the result, but it doesn't call alert_rule_create.",
+              "prompt": "Would an alert on the frontend's p95 latency above 1 second have fired this week?"
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "First release. Investigate production issues from your OpenTelemetry traces, logs and metrics in Kopai, read your alerts and, as a Kopai owner or admin, create and change alert rules. In Codex, it also builds Kopai dashboards and instruments applications with OpenTelemetry."
+      }
+    }
+  }
+}

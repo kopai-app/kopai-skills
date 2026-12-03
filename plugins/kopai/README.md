@@ -4,7 +4,8 @@ A plugin for investigating production issues with your OpenTelemetry
 traces, logs and metrics in [Kopai](https://kopai.app). It works in
 Claude Code, on claude.ai and in Claude Tag (Claude in your Slack
 channels), where it can also go on call with your team, and in Grok
-Build, with the skills in `skills/` (see "Use it in Grok Build").
+Build, ChatGPT and Codex, with the skills in `skills/` (see "Use it in
+Grok Build" and "Use it in ChatGPT or Codex").
 
 Claude investigates, proposes and verifies; people decide and act. The
 plugin never changes a system it monitors. It writes only what you ask
@@ -92,6 +93,20 @@ token at <https://app.kopai.app/tokens>, run `npx @kopai/cli login` once
 in the project and paste it at the prompt (add `--global` to keep it out
 of the project). `otel-instrumentation` tests against a local Kopai it
 starts itself and needs no token. See "Data and privacy".
+
+## Use it in ChatGPT or Codex
+
+Install `kopai` from OpenAI's plugin directory (not listed yet). Both get
+the Kopai MCP server, with the same tools as Grok Build above. Codex gets
+the three skills in `skills/`. ChatGPT gets `root-cause-analysis` only,
+because `create-dashboard` and `otel-instrumentation` run Node.js. The
+Claude pages and on-call skills need Claude and are not included. ChatGPT
+or Codex asks you to sign in to Kopai the first time it uses the MCP
+server, and then acts as you. No skill calls the alert write tools; they
+are used only when you ask.
+
+In Codex, `create-dashboard` and `root-cause-analysis` in code mode need a
+Kopai token in a `.kopairc` file, set up as described for Grok Build.
 
 ## On-call in Claude Tag
 
@@ -206,7 +221,7 @@ It writes only:
 Kopai's privacy policy: <https://kopai.app/privacy/>.
 
 Some skills run code where the agent can run Node (Claude Code, a Claude
-Tag sandbox, or Grok Build) and download packages to do so, from the
+Tag sandbox, Grok Build or Codex) and download packages to do so, from the
 public npm registry unless noted:
 
 - `create-dashboard`: `@kopai/cli`, to read the dashboard schema and your
@@ -231,7 +246,9 @@ home directory, the same file the Kopai CLI uses.
   plugin's Kopai connection isn't signed in. In Claude Code, run `/mcp`,
   select `kopai` and sign in. On claude.ai, connect Kopai on the plugin's
   Connectors tab. In Grok Build, check that the `kopai` plugin is
-  installed and trusted, then sign in when Grok asks.
+  installed and trusted, then sign in when Grok asks. In ChatGPT or
+  Codex, check that the `kopai` plugin is installed and signed in to
+  Kopai.
 - **A question comes back with no data, though your services send
   telemetry.** Check the time window first, then the names: the column is
   `service.name`, not `ServiceName`, and a span's `StatusCode` is `Error`,
@@ -253,8 +270,8 @@ home directory, the same file the Kopai CLI uses.
 
 - **Questions and bugs:** open an issue at
   <https://github.com/kopai-app/kopai-skills/issues>, with the `version`
-  from `.claude-plugin/plugin.json` or `.grok-plugin/plugin.json` (they
-  match). You can also email
+  from `.claude-plugin/plugin.json`, `.grok-plugin/plugin.json` or
+  `.codex-plugin/plugin.json` (they match). You can also email
   <hello@kopai.app>.
 - **Security problems:** don't open a public issue. Report them privately
   as the [security policy](https://github.com/kopai-app/kopai-skills/security/policy)

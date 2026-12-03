@@ -4,7 +4,7 @@ description: Build Kopai observability dashboards from OpenTelemetry metrics, lo
 license: Apache-2.0
 metadata:
   author: kopai
-  version: "1.6.2"
+  version: "1.6.3"
 ---
 
 # Create Dashboard with Kopai
@@ -12,6 +12,10 @@ metadata:
 Build a dashboard by writing a short TypeScript script: design a `uiTree`, feed each
 data tile with a type-safe `kq` query, and create it via `client.createDashboard(...)`.
 The CLI stays as a fallback for one-off creates.
+
+The user's explicit instructions take precedence over this skill's defaults, such as
+the layout, the tiles or the order of the workflow. The rule against asking for a
+Kopai token in the conversation still applies.
 
 ## Start with the schema and the metrics
 

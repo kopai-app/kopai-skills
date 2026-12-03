@@ -1,5 +1,21 @@
 # kopai/otel-instrumentation
 
+## 2.1.4
+
+### Patch Changes
+
+- `SKILL.md` says that the user's explicit instructions take precedence over the skill's defaults, and that the rule against stopping a shared or production service still applies.
+- `agents/openai.yaml` lists the skill for Codex only, with its name, description and starting prompt there. Other agents ignore the file.
+
+## 2.1.3
+
+### Patch Changes
+
+- `SKILL.md` says every `npx @kopai/cli` command reads the local Kopai, and to add `--url http://localhost:8000` when a `.kopairc` (for example from `kopai login` to a hosted workspace) points the CLI elsewhere.
+- Status filters use the case-sensitive literal `Error` (`--status-code Error`, not `ERROR`) in `cli-reference.md`, `custom-instrumentation.md`, `instrument-errors.md` and `validate-traces.md`.
+- `drive-traffic.md` asks the user before stopping a local database, cache or upstream to drive a failure, and never stops a shared or production service.
+- The description and the related-skills list name `otel-genai-instrumentation` only "if it is installed".
+
 ## 2.1.2
 
 ### Patch Changes

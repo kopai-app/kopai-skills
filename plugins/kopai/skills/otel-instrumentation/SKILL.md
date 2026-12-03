@@ -4,7 +4,7 @@ description: Instrument applications with the OpenTelemetry SDK and prove the te
 license: Apache-2.0
 metadata:
   author: kopai
-  version: "2.1.3"
+  version: "2.1.4"
 ---
 
 # OpenTelemetry Instrumentation with Kopai
@@ -16,6 +16,10 @@ Kopai runs on localhost, so you never ship instrumentation on faith — you driv
 through the app yourself and assert on what arrived. The loop is **green** when every
 assertion in [validate-traces](references/validate-traces.md) passes. Nothing here is
 finished while an assertion is red.
+
+The user's explicit instructions take precedence over this skill's defaults, such as
+what to instrument, the order of the workflow or how far to validate. The rule against
+stopping a shared or production service still applies.
 
 ## Branches
 

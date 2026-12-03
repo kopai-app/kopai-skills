@@ -7,8 +7,8 @@
 **Impact:** CRITICAL
 
 Final step in RCA — synthesize the data you gathered in steps 1-4, present the
-analysis, then offer an incident dashboard. This step is mostly synthesis: little
-querying, except to build the dashboard tiles in 5c.
+analysis, then, where you can run Node, offer an incident dashboard. This step is
+mostly synthesis: little querying, except to build the dashboard tiles in 5c.
 
 ### 5a. Synthesize Findings
 
@@ -29,6 +29,9 @@ Present the root cause analysis to the user with:
 - **Suggested fix** — actionable next steps based on the findings.
 
 ### 5c. Create Incident Dashboard (code mode)
+
+This step runs a script, so it needs a place to run Node. Without one, skip it: the
+analysis in 5b is the result.
 
 Use the **create-dashboard** skill's code mode: build each tile's data query with
 `kq`, embed it via `dataSource: { method: "query", params: <builtQuery> }`, and ship
