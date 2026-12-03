@@ -88,7 +88,9 @@ The on-call workflow is a separate plugin, `kopai-oncall`
 in this repository). It triages Kopai alerts in your Slack alert channel,
 proposes alert rules, verifies fixes and writes the weekly handoff. It
 needs this plugin alongside it, for the Kopai MCP server and the
-investigation skills. Kopai's docs walk through the setup:
+investigation skills. Up to version 0.1.13 the on-call skills were part of
+this plugin, so a Claude Tag bundle that has only `kopai` needs
+`kopai-oncall` added, or Claude stops triaging alerts with them. Kopai's docs walk through the setup:
 <https://kopai.app/docs/claude-on-call/>. Without Claude Tag, Claude can
 check your alerts on a schedule instead:
 <https://kopai.app/docs/claude-scheduled-checks/>.

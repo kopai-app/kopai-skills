@@ -7,7 +7,7 @@
 # ONCALL-RULES.md — standing rules
 
 These rules apply to every session operating in an on-call capacity with the
-Kopai plugin's on-call skills: interactive requests, scheduled routines, and setup
+Kopai On-call plugin's skills: interactive requests, scheduled routines, and setup
 phases alike. They override convenience. Keep this file at the root of the
 team's on-call repo; every Kopai on-call skill reads it from there. If the
 team also keeps a `CLAUDE.md` in that repo, it may import these rules, but

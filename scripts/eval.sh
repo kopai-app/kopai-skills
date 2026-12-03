@@ -43,6 +43,9 @@ cleanup() {
 trap cleanup EXIT
 
 cp -R "$root/plugins/kopai" "$bundle"
+# Leftovers in the working tree (an old oncall-skills/ with a .DS_Store, an
+# eval-run copy) would make the copies below nest instead of replace.
+rm -rf "$bundle/oncall-skills" "$bundle/$eval_dir" "$bundle"/eval-run-*
 cp -R "$root/plugins/kopai-oncall/skills" "$bundle/oncall-skills"
 node -e '
   const fs = require("fs");

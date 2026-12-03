@@ -7,7 +7,8 @@
    Tag on-call workflow. Each plugin stays under 500 KiB of text (images
    don't count), the Claude Directory's limit for an organization that
    isn't verified; CI checks it.
-3. **Never move `plugins/kopai/skills/` or rename a skill folder in it.**
+3. **Never move `plugins/kopai/skills/` or `plugins/kopai-oncall/skills/`,
+   or rename a skill folder in them.**
    Every `npx skills add` install records the path to each `SKILL.md`, so
    a move stops those installs from updating. Retire a skill by deleting
    it instead.

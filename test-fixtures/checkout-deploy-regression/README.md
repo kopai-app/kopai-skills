@@ -1,6 +1,6 @@
 # Fixture: checkout-deploy-regression
 
-A dry run of the Kopai plugin's on-call skills against real telemetry in a local
+A dry run of the Kopai On-call plugin's skills against real telemetry in a local
 Kopai, with no Slack, pager or code host. It sends a fictional shop's
 traces and logs to Kopai, with one incident in them, and gives you an
 alert to paste and an answer key to grade the diagnosis.

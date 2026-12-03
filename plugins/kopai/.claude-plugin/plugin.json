@@ -1,7 +1,7 @@
 {
   "name": "kopai",
   "displayName": "Kopai",
-  "version": "0.1.14",
+  "version": "0.2.0",
   "description": "Investigate production issues with your OpenTelemetry traces, logs and metrics in Kopai: root-cause analysis, dashboards, live pages and instrumentation help. For on-call in Claude Tag, add the kopai-oncall plugin. It never changes a system it monitors; it writes only what you ask for, such as a dashboard or instrumentation code, or an alert rule you approved.",
   "author": {
     "name": "Kopai",

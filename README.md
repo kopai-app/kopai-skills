@@ -20,7 +20,7 @@ Kopai skill is edited.
 
   This installs `root-cause-analysis`, `create-dashboard` and
   `otel-instrumentation`, and `npx skills update` keeps them current. Leave
-  out the path and the CLI also offers the Claude-only skills.
+  out the path and the CLI also offers the Claude-only and on-call skills.
 
 - **Tessl:** `tessl install kopai/<skill>` (see [Tessl](#tessl)).
 
