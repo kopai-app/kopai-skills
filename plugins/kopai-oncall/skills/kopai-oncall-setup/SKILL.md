@@ -53,7 +53,7 @@ Then call `alerts_list` with `limit` 1 for the last alert.
   `kopai` bundle not applying to this channel. Give the recipe: in
   Organization settings → Claude Tag → Bundles, the bundle `kopai` holds a
   Custom connector of type Bearer with Allowed websites `api.kopai.app`
-  and the Kopai agent token, plus the `kopai` plugin, and its
+  and the Kopai agent token, plus the `kopai` and `kopai-oncall` plugins, and its
   **Where it applies** includes this channel. Don't guess beyond that.
 - **Only `query` and `metrics_discover`, no alert tools:** Kopai is
   reachable but this workspace is not on Kopai alerting. Say so and stop:

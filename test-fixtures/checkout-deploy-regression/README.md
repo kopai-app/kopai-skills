@@ -33,16 +33,17 @@ You need Node 20 or later and Claude Code.
    ```bash
    rm -rf /tmp/kopai-oncall-dry-run   # a re-run must not see the last session's lessons.md
    cp -r test-fixtures/checkout-deploy-regression/oncall-repo /tmp/kopai-oncall-dry-run
-   cp plugins/kopai/oncall-skills/kopai-oncall-playbooks/templates/ONCALL-RULES.md /tmp/kopai-oncall-dry-run/
+   cp plugins/kopai-oncall/skills/kopai-oncall-playbooks/templates/ONCALL-RULES.md /tmp/kopai-oncall-dry-run/
    ```
 
-4. **Open Claude Code there with the plugin and the local Kopai:**
+4. **Open Claude Code there with both plugins and the local Kopai:**
 
    ```bash
    cd /tmp/kopai-oncall-dry-run
    git init -q && git add -A && git commit -qm fixture   # so you can diff what Claude writes
    echo '{"mcpServers":{"kopai-local":{"type":"http","url":"http://localhost:8000/mcp"}}}' > mcp.json
    claude --plugin-dir <path to kopai-skills>/plugins/kopai \
+     --plugin-dir <path to kopai-skills>/plugins/kopai-oncall \
      --mcp-config mcp.json --strict-mcp-config
    ```
 

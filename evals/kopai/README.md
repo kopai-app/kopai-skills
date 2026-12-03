@@ -1,7 +1,8 @@
 # Kopai plugin evals
 
 [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals) cases
-that run the `kopai` plugin's skills against mocked Kopai tools. Every case uses
+that run the skills of the `kopai` and `kopai-oncall` plugins, loaded together
+as a Claude Tag bundle loads them, against mocked Kopai tools. Every case uses
 one fictional incident: checkout 1.5.0, deployed at 13:58 UTC on
 2026-11-09, lowered its client timeout to payments to 200 ms, and Kopai's
 "checkout latency" rule fired at 14:02 UTC (event `812`).
@@ -23,19 +24,21 @@ bodies. `_tools.json` holds the real tools' schemas and descriptions, so a
 call production would refuse is refused here too. A case's own `mocks/` overrides
 them file by file.
 
-The cases live here, outside the plugin, so they never ship to users.
-`claude plugin eval` only reads an eval directory inside the plugin, so
-`scripts/eval.sh` copies this folder into `plugins/kopai/eval-run-<pid>/`
-(gitignored), runs the eval and removes the copy. Paths you pass, such as
-`--json`, are relative to where you run it. A run may offer mock
-recordings to adopt: copy them into `mocks/.replay/kopai/` here, not into
-the `eval-run-*` path it prints, which is gone by then. Run it from the repo
-root (Claude Code 2.1.269 or later). Each run makes real model calls, so
-start with one run per case:
+The cases live here, outside the plugins, so they never ship to users.
+`claude plugin eval` loads one plugin and only reads an eval directory
+inside it, so `scripts/eval.sh` builds a temporary bundle: a copy of
+`plugins/kopai` with `plugins/kopai-oncall/skills` added as
+`oncall-skills/` and this folder as `eval-run/`. It runs the eval there and
+removes the bundle. The bundle is a new folder each run, so pass
+`--trust-plugin`. Paths you pass, such as `--json`, are relative to where
+you run it. A run may offer mock recordings to adopt: copy them into
+`mocks/.replay/kopai/` here, not into the `eval-run` path it prints, which
+is gone by then. Run it from the repo root (Claude Code 2.1.269 or later).
+Each run makes real model calls, so start with one run per case:
 
 ```bash
-scripts/eval.sh --runs 1 --ablation none --allow-tools Bash --judge-model sonnet
-scripts/eval.sh --tag routing --runs 3 --ablation none
+scripts/eval.sh --trust-plugin --runs 1 --ablation none --allow-tools Bash --judge-model sonnet
+scripts/eval.sh --trust-plugin --tag routing --runs 3 --ablation none
 ```
 
 Extra arguments go to `claude plugin eval`. Results land in

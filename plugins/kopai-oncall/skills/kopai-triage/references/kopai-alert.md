@@ -108,7 +108,7 @@ your first alert tool call in a channel session, check it:
   > Kopai is connected here with {{the person}}'s own login, so everyone in
   > this channel queries Kopai as them, with their owner/admin rights. A
   > Claude admin should switch this channel to a Kopai `agent` token (see
-  > the Kopai plugin README, "Connect Kopai with an agent token").
+  > the Kopai On-call plugin README, "Connect Kopai with an agent token").
 
   Name the person only if you know who connected it; otherwise say "a
   Kopai owner's or admin's login". Do not repeat the warning in the same

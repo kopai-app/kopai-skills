@@ -1,8 +1,8 @@
 {
   "name": "kopai",
   "displayName": "Kopai",
-  "version": "0.1.13",
-  "description": "Investigate production issues with your OpenTelemetry traces, logs and metrics in Kopai: root-cause analysis, dashboards, live pages, instrumentation help and, in Claude Tag, an on-call workflow that triages alerts, proposes alert rules, verifies fixes and writes handoffs. It never changes a system it monitors; it writes only what you ask for, such as a dashboard or instrumentation code, or an alert rule you approved.",
+  "version": "0.1.14",
+  "description": "Investigate production issues with your OpenTelemetry traces, logs and metrics in Kopai: root-cause analysis, dashboards, live pages and instrumentation help. For on-call in Claude Tag, add the kopai-oncall plugin. It never changes a system it monitors; it writes only what you ask for, such as a dashboard or instrumentation code, or an alert rule you approved.",
   "author": {
     "name": "Kopai",
     "url": "https://kopai.app"
@@ -14,7 +14,6 @@
     "observability",
     "opentelemetry",
     "root-cause-analysis",
-    "oncall",
     "incident-response",
     "sre",
     "claude-tag"
@@ -24,5 +23,5 @@
   "documentationUrl": "https://github.com/kopai-app/kopai-skills/tree/main/plugins/kopai#readme",
   "supportUrl": "https://github.com/kopai-app/kopai-skills/issues",
   "icon": "./.claude-plugin/icon.png",
-  "skills": ["./skills/", "./claude-skills/", "./oncall-skills/"]
+  "skills": ["./skills/", "./claude-skills/"]
 }
