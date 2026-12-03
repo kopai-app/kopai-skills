@@ -1,39 +1,57 @@
 #!/usr/bin/env bash
-# Runs the eval cases in evals/kopai/ against plugins/kopai/.
+# Runs the eval cases in evals/kopai/ against the kopai and kopai-oncall
+# plugins together, as a Claude Tag bundle installs them.
 #
-# WHY the copy: `claude plugin eval --eval-dir` only accepts a directory
-# inside the plugin, and the cases must not ship to users. So they live at
-# the repo root, and this script copies them into the plugin for the run
-# (one folder per run, so runs can overlap), moves the results back to
-# evals/kopai/results/ and removes the copy.
+# WHY a bundle: the routing cases need root-cause-analysis (kopai) and
+# kopai-triage (kopai-oncall) loaded at once, and `claude plugin eval`
+# loads one plugin. So this script copies plugins/kopai into a temporary
+# folder and adds kopai-oncall's skills to it as oncall-skills/, listed in
+# the copy's manifest: the shape the two plugins had before they were
+# split.
+#
+# WHY the cases are copied in: `claude plugin eval --eval-dir` only accepts
+# a directory inside the plugin, and the cases must not ship to users. So
+# they live at the repo root, and this script copies them into the bundle
+# (a new folder per run, so runs can overlap), moves the results back to
+# evals/kopai/results/ and removes the bundle. The bundle is a new folder
+# each time, so pass --trust-plugin to skip the trust prompt.
 #
 # Paths you pass (--json, --report, --output-dir) are relative to where you
 # run the script. Mock recordings that a run tells you to adopt go into
-# evals/kopai/mocks/.replay/, not into the eval-run-* path it prints.
+# evals/kopai/mocks/.replay/, not into the eval-run path it prints.
 #
 # Usage: scripts/eval.sh [claude plugin eval options]
-#   e.g. scripts/eval.sh --runs 1 --ablation none --judge-model sonnet
+#   e.g. scripts/eval.sh --trust-plugin --runs 1 --ablation none --judge-model sonnet
 # CLAUDE_CODE_VERSION overrides the pinned Claude Code version.
 
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-plugin="$root/plugins/kopai"
 cases="$root/evals/kopai"
-copy_name="eval-run-$$"
-copy="$plugin/$copy_name"
 version="${CLAUDE_CODE_VERSION:-2.1.322}"
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/kopai-eval.XXXXXX")"
+bundle="$tmp/kopai"
+eval_dir="eval-run"
 
 cleanup() {
-  if [ -d "$copy/results" ]; then
+  if [ -d "$bundle/$eval_dir/results" ]; then
     mkdir -p "$cases/results"
-    cp -R "$copy/results/." "$cases/results/"
+    cp -R "$bundle/$eval_dir/results/." "$cases/results/"
   fi
-  rm -rf "$copy"
+  rm -rf "$tmp"
 }
 trap cleanup EXIT
 
-cp -R "$cases" "$copy"
-rm -rf "$copy/results"
+cp -R "$root/plugins/kopai" "$bundle"
+cp -R "$root/plugins/kopai-oncall/skills" "$bundle/oncall-skills"
+node -e '
+  const fs = require("fs");
+  const path = process.argv[1];
+  const manifest = JSON.parse(fs.readFileSync(path, "utf8"));
+  manifest.skills.push("./oncall-skills/");
+  fs.writeFileSync(path, JSON.stringify(manifest, null, 2) + "\n");
+' "$bundle/.claude-plugin/plugin.json"
+cp -R "$cases" "$bundle/$eval_dir"
+rm -rf "$bundle/$eval_dir/results"
 
-npx --yes "@anthropic-ai/claude-code@$version" plugin eval "$plugin" --eval-dir "$copy_name" "$@"
+npx --yes "@anthropic-ai/claude-code@$version" plugin eval "$bundle" --eval-dir "$eval_dir" "$@"

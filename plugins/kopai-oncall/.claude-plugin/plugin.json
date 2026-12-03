@@ -1,0 +1,26 @@
+{
+  "name": "kopai-oncall",
+  "displayName": "Kopai On-call",
+  "version": "0.1.0",
+  "description": "On-call for Kopai in Claude Tag: Claude triages Kopai alerts in your Slack alert channel, proposes alert rules, verifies fixes and writes handoffs. Install it with the kopai plugin, which brings the Kopai MCP server and the investigation skills. It never changes a system it monitors; it writes only to your on-call repo and channels, a page through your pager when your paging criteria say so, and an alert rule a person approved.",
+  "author": {
+    "name": "Kopai",
+    "url": "https://kopai.app"
+  },
+  "homepage": "https://kopai.app",
+  "repository": "https://github.com/kopai-app/kopai-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "observability",
+    "oncall",
+    "incident-response",
+    "sre",
+    "claude-tag"
+  ],
+  "privacyPolicyUrl": "https://kopai.app/privacy/",
+  "termsOfServiceUrl": "https://kopai.app/terms/",
+  "documentationUrl": "https://github.com/kopai-app/kopai-skills/tree/main/plugins/kopai-oncall#readme",
+  "supportUrl": "https://github.com/kopai-app/kopai-skills/issues",
+  "icon": "./.claude-plugin/icon.png",
+  "skills": ["./skills/"]
+}

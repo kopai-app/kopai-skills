@@ -1,5 +1,4 @@
-# Eval runs: the temporary copy inside the plugin and the results.
-plugins/kopai/eval-run-*/
+# Eval run results.
 evals/*/results/
 
 node_modules/
