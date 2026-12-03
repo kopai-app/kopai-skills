@@ -27,8 +27,9 @@ Report these elsewhere:
 Email <hello@kopai.app> with "Security" in the subject. Don't open a public
 issue.
 
-Say which plugin `version` (from `plugins/kopai/.claude-plugin/plugin.json`)
-or skill `metadata.version` you used, how to reproduce the problem, and what
+Say which plugin and `version` (from its `.claude-plugin/plugin.json`, in
+`plugins/kopai` or `plugins/kopai-oncall`) or skill `metadata.version` you
+used, how to reproduce the problem, and what
 an attacker could do with it.
 
 ## What happens next
