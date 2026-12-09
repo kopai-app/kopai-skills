@@ -55,11 +55,11 @@ OpenAI manifest (ChatGPT and Codex, not added yet).
 See [`plugins/kopai/README.md`](plugins/kopai/README.md) for what the
 plugin does for users.
 
-## `main` is the release
+## Releases
 
-Every merge to `main` is a release: the Claude Directory picks it up, and
-Tessl publishes the portable skills that changed. (A marketplace file for
-installing straight from this repo comes later.) So:
+PRs merge to `main`, and a merge reaches users straight away: Tessl
+publishes the portable skills that changed, and the skills CLI installs
+from `main`, the default branch. So:
 
 - a PR that changes `plugins/kopai/` bumps `version` in every manifest,
   and a changed skill that has a `metadata.version` in its `SKILL.md`
@@ -68,8 +68,27 @@ installing straight from this repo comes later.) So:
   production before the merge;
 - only skills maintainers (`CODEOWNERS`) can approve.
 
-If releases ever need batching, a `release` branch becomes what the
-Directory tracks; until then there are no tags.
+The Claude Directory follows the `release` branch instead, so a merge
+reaches Anthropic's review only when someone releases it. When a merge to
+`main` changes `plugins/kopai/`, CI (`release-pr.yml`) opens a release PR
+from `main` into `release`, or updates the open one; a merge that changes
+nothing in there doesn't. CI never merges it. A release is a maintainer
+merging that PR:
+
+- Check the Directory portal first, and don't merge while an appeal is
+  open or the plugin is with a reviewer. The Directory scans the newest
+  commit on `release` as a new version, and a new version replaces the
+  one under appeal.
+- Merge with "Create a merge commit", not squash or rebase, so the next
+  release PR shows only what's new.
+- The PR's head is `main` itself, so later merges join it and go out as
+  one Directory version. Every PR bumps its versions, so `main` can be
+  released whenever the PR is open.
+- Nobody pushes to `release` directly. A ruleset blocks force pushes and
+  deleting it. If `release` still gets a commit that `main` doesn't have
+  (a direct push, a squash or a rebase), the release PR job fails until a
+  PR from `release` into `main`, merged with a merge commit, brings it
+  over.
 
 ## Tessl
 
