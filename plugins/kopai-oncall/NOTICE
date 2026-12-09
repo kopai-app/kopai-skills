@@ -38,5 +38,5 @@ plugin; and the standing rules ship as ONCALL-RULES.md, which setup copies
 into the team's repository. Kopai is also the alerting tool: triage reads
 Kopai alerts by event id, and rule proposals use Kopai's rule editor link.
 
-The on-call skills were part of the kopai plugin until 0.1.13. The kopai
+The on-call skills were part of the kopai plugin until 0.2.0. The kopai
 plugin's own skills are Reactor Studio's, written for Kopai.
