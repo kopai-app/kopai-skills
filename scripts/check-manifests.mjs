@@ -56,6 +56,17 @@ function git(...argv) {
   return execFileSync("git", argv, { cwd: ROOT, encoding: "utf8" });
 }
 
+// atBase() treats a failed lookup as "new since the base", so an unknown
+// ref would skip every bump check and still pass.
+if (args.base) {
+  try {
+    git("rev-parse", "--verify", "--quiet", `${args.base}^{commit}`);
+  } catch {
+    console.error(`✘ --base ${args.base} is not a commit in this repository`);
+    process.exit(1);
+  }
+}
+
 /** Lists the directories (not files such as .DS_Store) in a directory. */
 function subdirs(dir) {
   return readdirSync(join(ROOT, dir), { withFileTypes: true })
