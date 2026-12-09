@@ -58,7 +58,7 @@ alerting the read-only alert tools (`alerts_list`, `alert_get`,
 `alert_rule_create` when the channel's `agent` token holds the
 rule-creation grant. Their names carry a prefix that
 depends on how Kopai is connected (for example `mcp__kopai__query` from
-this plugin, `mcp__claude_ai_Kopai__query` from a claude.ai connector).
+the `kopai` plugin, `mcp__claude_ai_Kopai__query` from a claude.ai connector).
 Use whichever is present and follow the `query` tool's own schema for
 field names, row caps and the aggregate cap. Setup never creates, changes
 or pauses an alert rule; rule proposals follow the kopai-triage skill's
@@ -100,7 +100,7 @@ plugin's telemetry source; every other tool is named only in `STACK.md`.
    channel**. If you're local, tell the user now what Phase 4 will need so
    it isn't a surprise: `@Claude` invited to the on-call channel (and each
    alert channel to watch), and a Claude admin adding this repo, the
-   Kopai plugin and the Kopai `agent` token to the bundle that
+   `kopai` and `kopai-oncall` plugins and the Kopai `agent` token to the bundle that
    applies to the channel. Point them at `../kopai-oncall-setup/references/tag-setup.md` — it separates what they can
    do themselves from what needs their Claude org Owner, and contains a
    paste-ready request message with the blanks to fill from this repo's
@@ -110,11 +110,11 @@ plugin's telemetry source; every other tool is named only in `STACK.md`.
 1. Enumerate every tool/connection available in this session (in a channel:
    also ask yourself "what can I access from this channel?" and list the MCP
    tools present). If no Kopai `query` tool is present, stop here and say
-   so: in Claude Tag the bundle that applies to the channel needs this
-   plugin plus a custom connector of type **Bearer** holding a Kopai
+   so: in Claude Tag the bundle that applies to the channel needs the
+   `kopai` and `kopai-oncall` plugins plus a custom connector of type **Bearer** holding a Kopai
    `agent` token, with `api.kopai.app` as its allowed website
-   (`../kopai-oncall-setup/references/tag-setup.md`); locally, Claude Code needs the plugin
-   enabled or a Kopai MCP server added.
+   (`../kopai-oncall-setup/references/tag-setup.md`); locally, Claude Code needs the `kopai`
+   plugin enabled or a Kopai MCP server added.
 2. For each, probe **read-only**: list one dashboard, run one trivial log
    query, list the last 5 pages/incidents, read the repo's CODEOWNERS. Record
    what worked, what 403'd, what doesn't exist. For Kopai, run these probes:
@@ -432,7 +432,7 @@ Goal: turn it on, narrowest first.
    `/invite @Claude` to the on-call channel and each alert channel to be
    watched; a Claude admin adds this repo to the bundle that applies to
    the channel, alongside the Kopai `agent` token connector and the
-   Kopai plugin (`../kopai-oncall-setup/references/tag-setup.md`). Then the proof:
+   Kopai plugins, `kopai` and `kopai-oncall` (`../kopai-oncall-setup/references/tag-setup.md`). Then the proof:
    **from the channel**, ask `@Claude what can you access from this
 channel?`, have it read `ONCALL.md` back, run one Kopai trace summary
    for the last hour, and call `alert_rules_list` to confirm the

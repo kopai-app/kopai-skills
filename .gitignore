@@ -1,6 +1,6 @@
-# Eval runs: the temporary copy inside the plugin and the results.
-plugins/kopai/eval-run-*/
+# Eval run results, and the copies older eval.sh runs left inside the plugin.
 evals/*/results/
+plugins/kopai/eval-run-*/
 
 node_modules/
 .DS_Store
