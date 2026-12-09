@@ -22,8 +22,11 @@ jobs:
         with:
           node-version: 24
 
-      - name: Validate the plugin
-        run: npx --yes @anthropic-ai/claude-code@2.1.322 plugin validate --strict plugins/kopai
+      - name: Validate the plugins
+        run: |
+          for plugin in plugins/*/; do
+            npx --yes @anthropic-ai/claude-code@2.1.322 plugin validate --strict "$plugin"
+          done
 
       # Every merge to main is a release, so a change to the plugin or a
       # skill must bump its version. On push, compare with the previous main

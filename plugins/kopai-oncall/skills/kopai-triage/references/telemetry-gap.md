@@ -73,7 +73,7 @@ is easy to miss and expensive when it is real.
 ## Known causes
 
 Check `lessons.md` for entries tagged `#telemetry-gap`. For instrumentation
-fixes, the otel-instrumentation skill in this plugin
+fixes, the otel-instrumentation skill in the `kopai` plugin
 (<https://github.com/kopai-app/kopai-skills/tree/main/plugins/kopai/skills/otel-instrumentation>)
 has the troubleshooting guides for missing spans, missing attributes and no data.
 

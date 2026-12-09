@@ -4,10 +4,14 @@
 // - every manifest of a plugin (Claude's, Grok's, and OpenAI's once it
 //   exists) gives the same name and version;
 // - every skill Tessl publishes (tessl/skills.json) has a metadata.version;
-// - the root LICENSE and each on-call skill's LICENSE.txt match the plugin's
-//   LICENSE (Apache-2.0 says recipients get the license text, and the skills
-//   CLI installs single skill folders, so the on-call skills adapted from
-//   Anthropic's On-Call Kit each carry their own copy);
+// - the root LICENSE, kopai-oncall's LICENSE and each on-call skill's
+//   LICENSE.txt match plugins/kopai/LICENSE (Apache-2.0 says recipients get
+//   the license text, and the skills CLI installs single skill folders, so
+//   the on-call skills adapted from Anthropic's On-Call Kit each carry their
+//   own copy);
+// - every plugin holds at most 500 KiB of text (every file but images; SVG
+//   counts), the Claude Directory's limit for an organization that isn't
+//   verified;
 // - with --base, a plugin whose files changed since that git ref has a
 //   higher version than at the base, and so does every changed skill that
 //   declares a metadata.version (Tessl skips versions it already has).
@@ -18,7 +22,7 @@
 
 import { execFileSync } from "node:child_process";
 import console from "node:console";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -36,6 +40,12 @@ const MANIFESTS = [
 
 const VERSION = /^\d+\.\d+\.\d+$/;
 
+/** The Claude Directory's text limit per plugin, for an unverified organization. */
+const TEXT_LIMIT = 500 * 1024;
+
+/** Images don't count toward the limit; SVG does. */
+const IMAGE = /\.(png|jpe?g|gif|webp)$/i;
+
 const { values: args } = parseArgs({
   options: {
     base: { type: "string" },
@@ -44,6 +54,17 @@ const { values: args } = parseArgs({
 
 function git(...argv) {
   return execFileSync("git", argv, { cwd: ROOT, encoding: "utf8" });
+}
+
+// atBase() treats a failed lookup as "new since the base", so an unknown
+// ref would skip every bump check and still pass.
+if (args.base) {
+  try {
+    git("rev-parse", "--verify", "--quiet", `${args.base}^{commit}`);
+  } catch {
+    console.error(`✘ --base ${args.base} is not a commit in this repository`);
+    process.exit(1);
+  }
 }
 
 /** Lists the directories (not files such as .DS_Store) in a directory. */
@@ -70,7 +91,12 @@ function compareVersions(a, b) {
 /** A file's text at the base ref, or undefined if it didn't exist there. */
 function atBase(path) {
   try {
-    return git("show", `${args.base}:${path}`);
+    // Quiet: a file new since the base is expected, not an error.
+    return execFileSync("git", ["show", `${args.base}:${path}`], {
+      cwd: ROOT,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
   } catch {
     return undefined;
   }
@@ -99,6 +125,17 @@ for (const dir of subdirs("plugins")) {
   if (manifests.length === 0) {
     problems.push(`${dir}: no manifest`);
     continue;
+  }
+
+  // Tracked files only: what the Directory reads from GitHub.
+  const textBytes = git("ls-files", "-z", "--", dir)
+    .split("\0")
+    .filter((f) => f && !IMAGE.test(f) && existsSync(join(ROOT, f)))
+    .reduce((sum, f) => sum + statSync(join(ROOT, f)).size, 0);
+  if (textBytes > TEXT_LIMIT) {
+    problems.push(
+      `${dir}: ${(textBytes / 1024).toFixed(1)} KiB of text (files other than images), over the Claude Directory's ${TEXT_LIMIT / 1024} KiB limit for an organization that isn't verified`
+    );
   }
 
   const read = manifests.map((m) => ({ path: m, ...JSON.parse(readText(m)) }));
@@ -156,9 +193,16 @@ for (const entry of tessl.skills) {
 
 // License copies, so every way of installing gets the license text.
 const license = readText("plugins/kopai/LICENSE");
+const oncall = "plugins/kopai-oncall";
 const copies = [
   "LICENSE",
-  ...subdirs("plugins/kopai/oncall-skills").map((s) => `${s}/LICENSE.txt`),
+  // Gone once the on-call plugin is retired.
+  ...(existsSync(join(ROOT, oncall))
+    ? [
+        `${oncall}/LICENSE`,
+        ...subdirs(`${oncall}/skills`).map((s) => `${s}/LICENSE.txt`),
+      ]
+    : []),
 ];
 for (const path of copies) {
   if (!existsSync(join(ROOT, path))) {

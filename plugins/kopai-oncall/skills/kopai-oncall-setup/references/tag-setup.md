@@ -25,7 +25,7 @@ If a Claude admin connects Kopai by signing in (the **MCP Connector**
 credential type), everyone in the channel queries Kopai as that admin,
 with their role. Connect Kopai with an **`agent` token** instead: a Kopai
 workspace token made for Claude, which can read and never change anything
-unless an owner gives it one grant (below). The plugin points at
+unless an owner gives it one grant (below). The `kopai` plugin points at
 `https://api.kopai.app/v2/mcp` and holds no credential; never paste a
 token into Slack.
 
@@ -46,7 +46,8 @@ token into Slack.
      setup link for another admin**: they paste it into Claude's form and
      you approve it under **Notifications → Requests**. Don't add a path
      prefix: setup links don't carry one.
-   - the **`kopai` plugin** (see "Getting the plugin" below);
+   - the **`kopai` and `kopai-oncall` plugins** (see "Getting the plugins"
+     below);
    - **only if the team keeps an on-call repo** (the
      `kopai-oncall-playbooks` skill): a **Repository**, that repo. Adding
      one needs the Claude GitHub App on the repo's GitHub organization
@@ -57,7 +58,7 @@ token into Slack.
      > Kopai is this team's observability backend (traces, logs, metrics,
      > alerts) at api.kopai.app; authentication is already set up. Kopai
      > alert posts in this channel come from Kopai's Slack app. Use the
-     > Kopai plugin's skills for anything about alerts, alert rules or
+     > Kopai plugins' skills for anything about alerts, alert rules or
      > telemetry. Never create or change an alert rule without a person's
      > approval of that exact rule in the thread.
 
@@ -76,12 +77,15 @@ Kopai connector can ask `@Claude triage this` in a thread. Routines use
 only the channel's own access, so nothing is triaged on its own until the
 `kopai` bundle applies.
 
-## Getting the plugin
+## Getting the plugins
 
-- **Preferred:** from the Claude Directory listing (Kopai's connector and
-  plugin), then add the `kopai` plugin to the `kopai` bundle.
-- **Fallback:** upload the plugin's folder (`plugins/kopai` in
-  `kopai-app/kopai-skills`) as a zip from the console.
+- **`kopai`:** from the Claude Directory listing (Kopai's connector and
+  plugin), then add it to the `kopai` bundle. Fallback: upload its folder
+  (`plugins/kopai` in `kopai-app/kopai-skills`) as a zip from the
+  console.
+- **`kopai-oncall`:** until it is listed in the Claude Directory, upload
+  its folder (`plugins/kopai-oncall`) as a zip from the console, and add
+  it to the same bundle.
 
 ## Don't
 
@@ -117,8 +121,8 @@ read the channel.
 > Claude Tag Admin):** create a bundle `kopai` with a Custom connector
 > (Bearer, Allowed websites `api.kopai.app`, the token — use "Copy setup
 > link for another admin" so the Kopai admin pastes it directly), the
-> `kopai` plugin, the Instructions text from the plugin's setup
-> guide, and Where it applies: #{{alert channel}}.
+> `kopai` and `kopai-oncall` plugins, the Instructions text from the
+> setup guide, and Where it applies: #{{alert channel}}.
 >
 > {{Only with an on-call repo:}} please also add our on-call repo,
 > {{repo URL}}, to the same bundle as a Repository, so Claude can read

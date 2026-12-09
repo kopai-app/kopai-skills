@@ -1,6 +1,6 @@
 <!-- Copyright 2026 Anthropic PBC -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by Reactor Studio for Kopai, 2026: wording points at the Kopai plugin's on-call skills. -->
+<!-- Modified by Reactor Studio for Kopai, 2026: wording points at the Kopai On-call plugin's skills. -->
 
 # You've joined a channel with a Claude on-call agent
 
@@ -110,8 +110,8 @@ alerts, or threads.
 
 ## Want the deeper story?
 
-the Kopai plugin's README at
-<https://github.com/kopai-app/kopai-skills/tree/main/plugins/kopai>
+the Kopai On-call plugin's README at
+<https://github.com/kopai-app/kopai-skills/tree/main/plugins/kopai-oncall>
 (how this was built and why), `ONCALL.md` (the policy —
 thresholds, routing, escalation), `lessons.md` (everything we've learned,
 newest first).
