@@ -1,0 +1,17 @@
+{
+  "name": "kopai",
+  "owner": {
+    "name": "Kopai",
+    "email": "hello@kopai.app"
+  },
+  "metadata": {
+    "description": "Kopai's plugin for Cursor: investigate production issues with your OpenTelemetry traces, logs and metrics in Kopai."
+  },
+  "plugins": [
+    {
+      "name": "kopai",
+      "source": "./plugins/kopai",
+      "description": "Root-cause analysis through the hosted Kopai MCP server, Kopai dashboards, and OpenTelemetry instrumentation checked against a local Kopai."
+    }
+  ]
+}
