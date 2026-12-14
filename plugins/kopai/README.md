@@ -3,8 +3,8 @@
 A plugin for investigating production issues with your OpenTelemetry
 traces, logs and metrics in [Kopai](https://kopai.app). It works in
 Claude Code, on claude.ai and in Claude Tag (Claude in your Slack
-channels), and in Grok Build, with the skills in `skills/` (see "Use it
-in Grok Build"). To have Claude go on call with your team in Claude Tag,
+channels), and in Grok Build and Cursor, with the skills in `skills/`
+(see "Use it in Grok Build or Cursor"). To have Claude go on call with your team in Claude Tag,
 add the separate `kopai-oncall` plugin (see "On-call in Claude Tag").
 
 Claude investigates, proposes and verifies; people decide and act. The
@@ -60,18 +60,19 @@ Then ask in your own words: "why is checkout slow since this morning?",
 "chart p95 latency for the payments service", "add tracing to this
 service".
 
-## Use it in Grok Build
+## Use it in Grok Build or Cursor
 
-Install `kopai` from xAI's plugin marketplace in Grok Build. Grok gets the
-Kopai MCP server and the three skills in `skills/`; the Claude pages need
-Claude and are not included. Grok asks you to sign in to Kopai the first
-time it uses the MCP server, and then acts as you:
+Install `kopai` from xAI's plugin marketplace in Grok Build, or from the
+Cursor Marketplace in Cursor. Either gets the Kopai MCP server and the
+three skills in `skills/`; the Claude pages need Claude and are not
+included. The agent asks you to sign in to Kopai the first time it uses
+the MCP server, and then acts as you:
 
 - `query` and `metrics_discover`, and on a workspace with Kopai alerting
   the five read-only alert tools listed above;
 - when you are a Kopai owner or admin, `alert_rule_create`,
   `alert_rule_update` and `alert_rule_set_enabled`. No skill calls the
-  last two; Grok uses them only when you ask it to.
+  last two; the agent uses them only when you ask it to.
 
 `create-dashboard`, and `root-cause-analysis` in code mode, run code with
 the Kopai SDK and CLI rather than the MCP server. For your hosted
@@ -124,7 +125,7 @@ It writes only:
 Kopai's privacy policy: <https://kopai.app/privacy/>.
 
 Some skills run code where the agent can run Node (Claude Code, a Claude
-Tag sandbox, or Grok Build) and download packages to do so, from the
+Tag sandbox, Grok Build or Cursor) and download packages to do so, from the
 public npm registry unless noted:
 
 - `create-dashboard`: `@kopai/cli`, to read the dashboard schema and your
@@ -148,8 +149,8 @@ home directory, the same file the Kopai CLI uses.
 - **Claude doesn't use Kopai, or says it has no Kopai tools.** The
   plugin's Kopai connection isn't signed in. In Claude Code, run `/mcp`,
   select `kopai` and sign in. On claude.ai, connect Kopai on the plugin's
-  Connectors tab. In Grok Build, check that the `kopai` plugin is
-  installed and trusted, then sign in when Grok asks.
+  Connectors tab. In Grok Build or Cursor, check that the `kopai` plugin
+  is installed and trusted, then sign in when the agent asks.
 - **A question comes back with no data, though your services send
   telemetry.** Check the time window first, then the names: the column is
   `service.name`, not `ServiceName`, and a span's `StatusCode` is `Error`,
@@ -167,8 +168,8 @@ home directory, the same file the Kopai CLI uses.
 
 - **Questions and bugs:** open an issue at
   <https://github.com/kopai-app/kopai-skills/issues>, with the `version`
-  from `.claude-plugin/plugin.json` or `.grok-plugin/plugin.json` (they
-  match). You can also email
+  from `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json` or
+  `.grok-plugin/plugin.json` (they match). You can also email
   <hello@kopai.app>.
 - **Security problems:** don't open a public issue. Report them privately
   as the [security policy](https://github.com/kopai-app/kopai-skills/security/policy)

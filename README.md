@@ -11,7 +11,10 @@ Kopai skill is edited.
   too (not listed yet).
 - **Grok Build:** the `kopai` plugin from xAI's plugin marketplace (not
   listed yet), with the Kopai MCP server and the portable skills.
-- **Any other agent** (Cursor, Copilot, Codex, Gemini CLI…): the portable
+- **Cursor:** the `kopai` plugin from the Cursor Marketplace (not listed
+  yet), with the Kopai MCP server and the portable skills.
+  `.cursor-plugin/marketplace.json` lists it for Cursor's review.
+- **Any other agent** (Copilot, Codex, Gemini CLI…): the portable
   skills, with the [skills CLI](https://github.com/vercel-labs/skills):
 
   ```bash
@@ -27,8 +30,10 @@ Kopai skill is edited.
 ## Layout
 
 ```
+.cursor-plugin/                Cursor marketplace: lists plugins/kopai only
 plugins/kopai/                 the kopai plugin: everything in here ships to users
 ├── .claude-plugin/            Claude manifest (loads skills/ and claude-skills/) and icon
+├── .cursor-plugin/            Cursor manifest (loads only skills/)
 ├── .grok-plugin/              Grok Build manifest (loads only skills/)
 ├── .mcp.json                  Kopai's MCP server, https://api.kopai.app/v2/mcp
 ├── skills/                    portable skills: root-cause-analysis, create-dashboard, otel-instrumentation
@@ -46,12 +51,12 @@ test-fixtures/                 a fictional incident to dry-run on-call against a
 ```
 
 Two plugins. In `kopai`, each platform's manifest selects skill folders:
-Claude's loads `skills/` and `claude-skills/`; Grok Build's loads only
-`skills/`, and so will an OpenAI manifest (ChatGPT and Codex, not added
-yet). `kopai-oncall` is Claude's only. They are separate because the
-Claude Directory takes at most 500 KiB of text (everything but images)
-per plugin from an organization that isn't verified, and together they
-hold more. `check-manifests.mjs` fails a plugin over that limit.
+Claude's loads `skills/` and `claude-skills/`; Cursor's and Grok Build's
+load only `skills/`, and so will an OpenAI manifest (ChatGPT and Codex,
+not added yet). `kopai-oncall` is Claude's only. They are separate
+because the Claude Directory takes at most 500 KiB of text (everything
+but images) per plugin from an organization that isn't verified, and
+together they hold more. `check-manifests.mjs` fails a plugin over that limit.
 
 - **`skills/`** works with any agent that has the Kopai connector or can
   run Node.
