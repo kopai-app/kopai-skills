@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 // Checks versions before a merge, because every merge to main is a release:
 //
-// - every manifest of a plugin (Claude's, Grok's, and OpenAI's once it
-//   exists) gives the same name and version;
+// - every manifest of a plugin (Claude's, Cursor's, Grok's, and OpenAI's
+//   once it exists) gives the same name and version;
+// - every plugin in the Cursor marketplace (.cursor-plugin/marketplace.json)
+//   has a Cursor manifest with the same name, and the files that manifest
+//   names exist;
 // - every skill Tessl publishes (tessl/skills.json) has a metadata.version;
 // - the root LICENSE, kopai-oncall's LICENSE and each on-call skill's
 //   LICENSE.txt match plugins/kopai/LICENSE (Apache-2.0 says recipients get
@@ -35,6 +38,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MANIFESTS = [
   ".claude-plugin/plugin.json",
   ".codex-plugin/plugin.json",
+  ".cursor-plugin/plugin.json",
   ".grok-plugin/plugin.json",
 ];
 
@@ -175,6 +179,33 @@ for (const dir of subdirs("plugins")) {
         const base = atBase(path);
         const baseVersion = base && parseFrontmatter(base).version;
         checkBump(problems, skill, "metadata.version", version, baseVersion);
+      }
+    }
+  }
+}
+
+// Cursor reads each listed plugin's .cursor-plugin/plugin.json, merges it
+// over the marketplace entry and resolves its paths in the plugin folder.
+// Claude's validator never reads that manifest, so its paths are checked here.
+const cursorMarketplace = ".cursor-plugin/marketplace.json";
+if (existsSync(join(ROOT, cursorMarketplace))) {
+  for (const entry of JSON.parse(readText(cursorMarketplace)).plugins ?? []) {
+    const label = `${cursorMarketplace}: ${entry.name}`;
+    const manifest = join(entry.source ?? "", ".cursor-plugin/plugin.json");
+    if (!existsSync(join(ROOT, manifest))) {
+      problems.push(`${label}: no ${manifest}`);
+      continue;
+    }
+    const plugin = JSON.parse(readText(manifest));
+    if (plugin.name !== entry.name) {
+      problems.push(`${label}: ${manifest} names it "${plugin.name}"`);
+    }
+    for (const field of ["logo", "skills", "mcpServers"]) {
+      for (const path of [plugin[field]].flat()) {
+        if (typeof path !== "string" || /^https?:\/\//.test(path)) continue;
+        if (!existsSync(join(ROOT, entry.source, path))) {
+          problems.push(`${manifest}: ${field} "${path}" doesn't exist`);
+        }
       }
     }
   }
